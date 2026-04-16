@@ -22,6 +22,8 @@ db->Put(write_options, "b", "banana");
 db->Put(write_options, "c", "cherry");
 db->Put(write_options, "d", "date");
 db->Put(write_options, "e", "elderberry");
+db->Put(write_options, "f", "elderberry");
+db->Put(write_options, "g", "elderberry");
 
 
 std::vector<std::pair<std::string, std::string>> results;
@@ -43,13 +45,16 @@ std::cout << "key1 => " << value << std::endl;
 
 // Delete
 // db->Delete(write_options, "b");
-status = db->Scan(read_options, "b", "e", &results);
+status = db->DeleteRange(write_options, "a", "e");
+status = db->Scan(read_options, "a", "g", &results);
 if(status.ok()){
     for (const auto& entry : results) {
             std::cout << "Key: " << entry.first << " | Value: " << entry.second << std::endl;
         }
 
 }
+
+
 delete db;
 return 0;
 }

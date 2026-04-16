@@ -152,7 +152,7 @@ class LEVELDB_EXPORT DB {
   //scan function:
   virtual Status Scan(const ReadOptions& options, const Slice& start_key, const Slice& end_key, std::vector<std::pair<std::string, std::string>>* result)=0;
   virtual Status DeleteRange(const WriteOptions& options, const Slice& start_key, const Slice& end_key)=0;
-  virtual Status FullCompaction()=0;
+  //virtual Status FullCompaction()=0;
 };
 
 // Destroy the contents of the specified database.
