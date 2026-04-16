@@ -7,6 +7,8 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <vector>
+#include <string>
 
 #include "leveldb/export.h"
 #include "leveldb/iterator.h"
@@ -59,7 +61,7 @@ class LEVELDB_EXPORT DB {
   DB& operator=(const DB&) = delete;
 
   virtual ~DB();
-
+  
   // Set the database entry for "key" to "value".  Returns OK on success,
   // and a non-OK status on error.
   // Note: consider setting options.sync = true.
@@ -145,6 +147,10 @@ class LEVELDB_EXPORT DB {
   // Therefore the following call will compact the entire database:
   //    db->CompactRange(nullptr, nullptr);
   virtual void CompactRange(const Slice* begin, const Slice* end) = 0;
+
+
+  //scan function:
+  virtual Status Scan(const ReadOptions& options, const Slice& start_key, const Slice& end_key, std::vector<std::pair<std::string, std::string>>* result)=0;
 };
 
 // Destroy the contents of the specified database.

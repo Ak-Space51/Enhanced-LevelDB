@@ -1576,4 +1576,28 @@ Status DestroyDB(const std::string& dbname, const Options& options) {
   return result;
 }
 
+Status DBImpl:: Scan(const ReadOptions& options, const Slice& start_key, const Slice& end_key, std::vector<std::pair<std::string, std::string>>* result){
+
+  result->clear(); //clear the result vector
+  Iterator* i= NewIterator(options);
+  i->Seek(start_key);
+
+  while(i->Valid()){
+    Slice key=i->key();
+    if (user_comparator()->Compare(key, end_key) >= 0) {
+      break;
+    }
+
+    result->push_back(std::make_pair(key.ToString(),i->value().ToString()));
+    i->Next();
+
+
+
+  }
+
+  Status s= i->status();
+  delete i;
+  return s;
+}
+
 }  // namespace leveldb

@@ -2169,6 +2169,17 @@ class ModelDB : public DB {
   }
   void CompactRange(const Slice* start, const Slice* end) override {}
 
+  Status Scan(const ReadOptions& options, const Slice& start_key, const Slice& end_key, std::vector<std::pair<std::string, std::string>>* result) override {
+    result->clear();
+    auto it=map_.lower_bound(start_key.ToString());
+    while (it != map_.end() && it->first < end_key.ToString()) {
+    result->push_back(std::make_pair(it->first, it->second));
+    it++;
+  }
+  return Status::OK();
+
+  }
+
  private:
   class ModelIter : public Iterator {
    public:
