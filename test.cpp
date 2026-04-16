@@ -42,7 +42,14 @@ std::cout << "key1 => " << value << std::endl;
 
 
 // Delete
-db->Delete(write_options, "b");
+// db->Delete(write_options, "b");
+status = db->Scan(read_options, "b", "e", &results);
+if(status.ok()){
+    for (const auto& entry : results) {
+            std::cout << "Key: " << entry.first << " | Value: " << entry.second << std::endl;
+        }
+
+}
 delete db;
 return 0;
 }

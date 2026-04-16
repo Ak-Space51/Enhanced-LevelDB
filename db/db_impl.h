@@ -211,6 +211,7 @@ class DBImpl : public DB {
   CompactionStats stats_[config::kNumLevels] GUARDED_BY(mutex_);
 
   Status Scan(const ReadOptions& options, const Slice& start_key, const Slice& end_key, std::vector<std::pair<std::string, std::string>>* result) override;
+  Status DeleteRange(const WriteOptions& options, const Slice& start_key, const Slice& end_key) override;
   Status FullCompaction() override;
 };
 

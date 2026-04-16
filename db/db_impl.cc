@@ -1600,4 +1600,27 @@ Status DBImpl:: Scan(const ReadOptions& options, const Slice& start_key, const S
   return s;
 }
 
+Status DBImpl::DeleteRange(const WriteOptions& options, const Slice& start_key, const Slice& end_key){
+  Status s;
+  WriteBatch batch;
+  ReadOptions read_options;
+  Iterator* i= NewIterator(read_options);
+  i->Seek(start_key);
+  
+  while(i->Valid()){
+    Slice key=i->key();
+    if (user_comparator()->Compare(key, end_key) >= 0) {
+      break;
+    }
+    batch.Delete(key);
+    i->Next();
+  }
+  s = i->status();
+  delete i;
+  if(s.ok()){
+    s = Write(options, &batch);
+  }
+  return s;
+}
+
 }  // namespace leveldb

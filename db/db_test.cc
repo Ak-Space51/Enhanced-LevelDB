@@ -2179,7 +2179,14 @@ class ModelDB : public DB {
   return Status::OK();
 
   }
-
+  Status DeleteRange(const WriteOptions& options, const Slice& start_key, const Slice& end_key) override {
+    auto it=map_.lower_bound(start_key.ToString());
+    while (it != map_.end() && it->first < end_key.ToString()) {
+      it=map_.erase(it);
+      it++;
+    }
+    return Status::OK();
+  }
  private:
   class ModelIter : public Iterator {
    public:
