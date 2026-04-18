@@ -88,23 +88,23 @@ class DBImpl : public DB {
   // Per level compaction stats.  stats_[level] stores the stats for
   // compactions that produced data for the specified "level".
   struct CompactionStats {
-    CompactionStats() : micros(0), bytes_read(0), bytes_written(0), compactions(0), input_files(0), output_files(0) {}
+    CompactionStats() : micros(0), bytes_read(0), bytes_written(0), num_compactions(0), num_input_files(0), num_output_files(0) {}
 
     void Add(const CompactionStats& c) {
       this->micros += c.micros;
       this->bytes_read += c.bytes_read;
       this->bytes_written += c.bytes_written;
-      this->compactions+=c.compactions;
-      this->input_files+=c.input_files;
-      this->output_files+=c.output_files;
+      this->num_compactions+=c.num_compactions;
+      this->num_input_files+=c.num_input_files;
+      this->num_output_files+=c.num_output_files;
     }
 
     int64_t micros;
     int64_t bytes_read;
     int64_t bytes_written;
-    int compactions;
-    int input_files;
-    int output_files;
+    int num_compactions;
+    int num_input_files;
+    int num_output_files;
   };
 
   Iterator* NewInternalIterator(const ReadOptions&,
@@ -212,7 +212,7 @@ class DBImpl : public DB {
 
   Status Scan(const ReadOptions& options, const Slice& start_key, const Slice& end_key, std::vector<std::pair<std::string, std::string>>* result) override;
   Status DeleteRange(const WriteOptions& options, const Slice& start_key, const Slice& end_key) override;
-  //Status FullCompaction() override;
+  Status FullCompaction() override;
 };
 
 // Sanitize db options.  The caller should delete result.info_log if

@@ -2186,6 +2186,11 @@ class ModelDB : public DB {
       it++;
     }
     return Status::OK();
+
+  }
+
+  Status FullCompaction () override {
+    return Status::OK();
   }
  private:
   class ModelIter : public Iterator {

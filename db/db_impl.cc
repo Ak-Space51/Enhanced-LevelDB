@@ -1033,11 +1033,14 @@ Status DBImpl::DoCompactionWork(CompactionState* compact) {
 
   CompactionStats stats;
   stats.micros = env_->NowMicros() - start_micros - imm_micros;
+  stats.num_compactions=1;
   for (int which = 0; which < 2; which++) {
+    stats.num_input_files += compact->compaction->num_input_files(which);
     for (int i = 0; i < compact->compaction->num_input_files(which); i++) {
       stats.bytes_read += compact->compaction->input(which, i)->file_size;
     }
   }
+  stats.num_output_files = compact->outputs.size();
   for (size_t i = 0; i < compact->outputs.size(); i++) {
     stats.bytes_written += compact->outputs[i].file_size;
   }
@@ -1621,6 +1624,36 @@ Status DBImpl::DeleteRange(const WriteOptions& options, const Slice& start_key, 
     s = Write(options, &batch);
   }
   return s;
+}
+
+Status DBImpl:: FullCompaction() {
+  CompactionStats start_stats;
+  mutex_.Lock();
+  for (int i = 0; i < config::kNumLevels; i++) {
+    start_stats.Add(stats_[i]);
+  }
+  mutex_.Unlock();
+
+  for(int i=0; i<config:: kNumLevels-1; i++){
+    TEST_CompactRange(i, nullptr, nullptr);
+
+  }
+
+  CompactionStats end_stats;
+  mutex_.Lock();
+  for (int i = 0; i < config::kNumLevels; i++) {
+    end_stats.Add(stats_[i]);
+  }
+  mutex_.Unlock();
+  std::printf("Manual Full Compaction Results:\n");
+  std::printf("Number of compactions: %d\n", end_stats.num_compactions - start_stats.num_compactions); 
+  std::printf("Number of input files: %d\n", end_stats.num_input_files - start_stats.num_input_files); 
+  std::printf("Number of output files: %d\n", end_stats.num_output_files - start_stats.num_output_files);
+  std::printf("Total bytes read: %lld\n", (long long)(end_stats.bytes_read - start_stats.bytes_read)); 
+  std::printf("Total bytes written: %lld\n", (long long)(end_stats.bytes_written - start_stats.bytes_written));
+
+  return Status::OK();
+
 }
 
 }  // namespace leveldb
