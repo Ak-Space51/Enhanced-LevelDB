@@ -1626,7 +1626,7 @@ Status DBImpl::DeleteRange(const WriteOptions& options, const Slice& start_key, 
   return s;
 }
 
-Status DBImpl:: FullCompaction() {
+Status DBImpl:: ForceFullCompaction() {
   CompactionStats start_stats;
   mutex_.Lock();
   for (int i = 0; i < config::kNumLevels; i++) {

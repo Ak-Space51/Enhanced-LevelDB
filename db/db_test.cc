@@ -2189,7 +2189,7 @@ class ModelDB : public DB {
 
   }
 
-  Status FullCompaction () override {
+  Status ForceFullCompaction () override {
     return Status::OK();
   }
  private:

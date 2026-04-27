@@ -61,7 +61,7 @@ int main() {
     // Now simply call your manual compaction function!
     // (Note: using FullCompaction() as you named it in your previous code)
     std::cout << "\nTriggering Manual Full Compaction..." << std::endl;
-    status = db->FullCompaction();
+    status = db->ForceFullCompaction();
 
     if (!status.ok()) {
         std::cerr << "Compaction failed: " << status.ToString() << std::endl;
